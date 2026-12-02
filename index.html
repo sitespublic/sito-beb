@@ -1797,6 +1797,28 @@
 
             setReviewRating(0);
             applyLocalMode();
+
+            const isMobileDevice = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            document.addEventListener('click', (event) => {
+                const target = event.target;
+                const link = target && target.closest ? target.closest('a[href^="mailto:"]') : null;
+                if (!link || isMobileDevice) return;
+
+                const mailto = link.getAttribute('href').slice('mailto:'.length);
+                const queryIndex = mailto.indexOf('?');
+                const to = queryIndex === -1 ? mailto : mailto.slice(0, queryIndex);
+                const params = new URLSearchParams(queryIndex === -1 ? '' : mailto.slice(queryIndex + 1));
+
+                const gmailParams = new URLSearchParams({ view: 'cm', fs: '1' });
+                if (to) gmailParams.set('to', decodeURIComponent(to));
+                if (params.get('subject')) gmailParams.set('su', params.get('subject'));
+                if (params.get('body')) gmailParams.set('body', params.get('body'));
+
+                event.preventDefault();
+                window.open(`https://mail.google.com/mail/?${gmailParams.toString()}`, '_blank', 'noopener');
+            });
+
             lucide.createIcons();
             if (!isLocalFile) {
                 fetchPublicReviews().then(updateReviewsSummary).catch(() => {});
